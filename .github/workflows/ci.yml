@@ -1,0 +1,65 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+        python-version: ["3.10", "3.13"]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v10.4.1
+        with:
+          python-version: ${{ matrix.python-version }}
+          enable-cache: true
+      - run: uv sync --frozen
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run pytest -q
+
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v10.4.1
+        with:
+          python-version: "3.12"
+          enable-cache: true
+      - name: Install CUPS command-line tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends cups-client cups-ipp-utils
+      - run: uv sync --frozen
+      - name: Create a support bundle on Linux
+        run: uv run cups-support-bundle --json --log-lines 20 /tmp/support.tar.gz > /tmp/result.json
+      - name: Verify archive, manifest and checksum
+        run: |
+          python - <<'PY'
+          import json
+          import tarfile
+
+          result = json.load(open("/tmp/result.json"))
+          assert result["ok"] is True
+          assert result["files"] >= 5
+          assert result["redactions"] >= 0
+          with tarfile.open("/tmp/support.tar.gz", "r:gz") as archive:
+              names = archive.getnames()
+              assert "manifest.json" in names
+              assert "README.txt" in names
+              assert "system/uname.txt" in names
+              manifest = json.load(archive.extractfile("manifest.json"))
+              assert manifest["tool"] == "cups-support-bundle"
+          print(f"Verified {result['files']} files and {result['redactions']} redactions")
+          PY
+          cd /tmp && sha256sum --check support.tar.gz.sha256
