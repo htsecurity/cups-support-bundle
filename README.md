@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/icon.png" alt="cups-support-bundle icon" width="96" height="96">
+</p>
+
 # cups-support-bundle
 
 **One command to collect a useful CUPS support report, without sharing your whole network.**
@@ -12,6 +16,10 @@ addresses, UUIDs, serial numbers, credentials, email addresses and local user/ho
 names before writing the archive.
 
 It is read-only, does not need root and never sends a print job.
+
+<p align="center">
+  <img src="docs/terminal.png" alt="cups-support-bundle creating a sanitized archive" width="820">
+</p>
 
 ## Why
 
