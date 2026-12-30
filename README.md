@@ -138,6 +138,8 @@ uv run ruff format --check .
 Tests use synthetic command output and verify that secrets are absent from the
 resulting archive.
 
+Made by [htsecurity](https://github.com/htsecurity). You'll find my other apps at [htsecurity.github.io](https://htsecurity.github.io/en/).
+
 ## License
 
 MIT. See [LICENSE](LICENSE).
